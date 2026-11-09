@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Store recent lesson history in the existing versioned app state and reuse it for Home and saved-item navigation, so history shares the same privacy, reset, and export behavior as progress.

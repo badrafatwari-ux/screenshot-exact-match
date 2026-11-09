@@ -9,6 +9,7 @@ import {
 } from "react";
 import { loadJSON, saveJSON, clearAll, todayKey, daysBetween } from "@/lib/storage";
 import { XP } from "@/lib/gamification";
+import { prependRecentLesson } from "@/lib/history";
 
 export interface QuizRecord {
   id: string;
@@ -21,6 +22,7 @@ export interface QuizRecord {
 
 export interface AppState {
   completedLessons: string[];
+  recentLessons: string[];
   quizResults: QuizRecord[];
   bookmarks: string[];
   notes: Record<string, { text: string; updated: string }>;
@@ -32,6 +34,7 @@ export interface AppState {
 
 const FALLBACK: AppState = {
   completedLessons: [],
+  recentLessons: [],
   quizResults: [],
   bookmarks: [],
   notes: {},
@@ -45,6 +48,7 @@ interface ProgressContextValue {
   state: AppState;
   hydrated: boolean;
   completeLesson: (lessonKey: string) => void;
+  markLessonViewed: (lessonKey: string) => void;
   recordQuiz: (record: Omit<QuizRecord, "id" | "date">, xpEarned: number) => void;
   toggleBookmark: (lessonKey: string) => void;
   saveNote: (lessonKey: string, text: string) => void;
@@ -106,6 +110,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const markLessonViewed = useCallback((key: string) => {
+    setState((s) => {
+      const recentLessons = prependRecentLesson(s.recentLessons, key);
+      if (recentLessons === s.recentLessons) return s;
+      return { ...s, recentLessons };
+    });
+  }, []);
+
   const recordQuiz = useCallback(
     (record: Omit<QuizRecord, "id" | "date">, xpEarned: number) => {
       setState((s) => ({
@@ -157,6 +169,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       state,
       hydrated,
       completeLesson,
+      markLessonViewed,
       recordQuiz,
       toggleBookmark,
       saveNote,
@@ -168,6 +181,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       state,
       hydrated,
       completeLesson,
+      markLessonViewed,
       recordQuiz,
       toggleBookmark,
       saveNote,

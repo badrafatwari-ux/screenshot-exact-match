@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { findLesson } from "@/data/modules";
 import { lessonKey, useProgress } from "@/state/progress";
@@ -35,17 +35,20 @@ export const Route = createFileRoute("/learn/$moduleId_/$lessonId")({
 
 function LessonPage() {
   const { moduleId, lessonId } = Route.useParams();
-  const { state, completeLesson, recordQuiz, toggleBookmark, saveNote } = useProgress();
+  const { state, completeLesson, markLessonViewed, recordQuiz, toggleBookmark, saveNote } = useProgress();
   const [noteDraft, setNoteDraft] = useState<string | null>(null);
   const [noteSavedFlash, setNoteSavedFlash] = useState(false);
 
   const found = findLesson(moduleId, lessonId);
+  const key = found ? lessonKey(found.module.id, found.lesson.id) : "";
+  useEffect(() => {
+    if (found) markLessonViewed(key);
+  }, [found, key, markLessonViewed]);
   if (!found) {
     throw notFound();
   }
   const { module, lesson, index } = found;
 
-  const key = lessonKey(module.id, lesson.id);
   const isDone = state.completedLessons.includes(key);
   const isBookmarked = state.bookmarks.includes(key);
   const note = state.notes[key];

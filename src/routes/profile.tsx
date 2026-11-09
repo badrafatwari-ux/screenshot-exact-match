@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { findLesson } from "@/data/modules";
 import { useProgress } from "@/state/progress";
 import { LEVELS, BADGES, computeEarnedBadges, XP } from "@/lib/gamification";
 import { SectionHeading, Chip, EmptyState } from "@/components/common";
@@ -39,6 +41,7 @@ function ProfilePage() {
   const { state, hydrated, setDarkMode, resetAll, toggleBookmark } = useProgress();
   const [confirmReset, setConfirmReset] = useState(false);
   const [exported, setExported] = useState(false);
+  const savedKeys = [...new Set([...state.bookmarks, ...Object.keys(state.notes)])];
 
   function exportData() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -98,32 +101,40 @@ function ProfilePage() {
 
       <section>
         <SectionHeading title="Saved" subtitle={`${state.bookmarks.length} bookmarks · ${Object.keys(state.notes).length} notes`} />
-        {state.bookmarks.length === 0 && Object.keys(state.notes).length === 0 ? (
+        {savedKeys.length === 0 ? (
           <EmptyState
             title="Nothing saved yet"
             body="Bookmark lessons or write notes while reading — they collect here."
           />
         ) : (
           <div className="space-y-2">
-            {state.bookmarks.map((key) => {
+            {savedKeys.map((key) => {
               const [moduleId, lessonId] = key.split("/");
               const note = state.notes[key];
+              const found = findLesson(moduleId ?? "", lessonId ?? "");
+              if (!found) return null;
               return (
                 <div key={key} className="bps-card flex items-center gap-3 p-3">
                   <BookMarked className="h-4 w-4 shrink-0 text-gold-foreground" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-foreground">
-                      {moduleId} / {lessonId}
-                    </p>
-                    {note && <p className="truncate text-xs text-muted-foreground">{note.text}</p>}
-                  </div>
-                  <button
-                    onClick={() => toggleBookmark(key)}
-                    className="rounded-lg border border-input px-2.5 py-1 text-[11px] font-bold text-muted-foreground"
-                    aria-label={`Remove bookmark ${key}`}
+                  <Link
+                    to="/learn/$moduleId/$lessonId"
+                    params={{ moduleId: found.module.id, lessonId: found.lesson.id }}
+                    className="min-w-0 flex-1"
                   >
-                    Remove
-                  </button>
+                    <p className="truncate text-sm font-bold text-foreground">{found.lesson.title}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {note?.text ?? `Module ${found.module.number} · ${found.module.title}`}
+                    </p>
+                  </Link>
+                  {state.bookmarks.includes(key) && (
+                    <button
+                      onClick={() => toggleBookmark(key)}
+                      className="rounded-lg border border-input px-2.5 py-1 text-[11px] font-bold text-muted-foreground"
+                      aria-label={`Remove bookmark ${found.lesson.title}`}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
               );
             })}

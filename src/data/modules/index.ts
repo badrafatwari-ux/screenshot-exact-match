@@ -1,12 +1,12 @@
 import { DICTIONARY } from "@/data/dictionary";
 
 import { m01 } from "./m01";
-// Modules are appended here as content is added: m02..m12.
 import { m02 } from "./m02";
+import { REMAINING_MODULES } from "./m03-m12";
 
 import type { Module, QuizQuestion } from "@/data/types";
 
-export const MODULES: Module[] = [m01, m02];
+export const MODULES: Module[] = [m01, m02, ...REMAINING_MODULES];
 
 export function allQuestions(): QuizQuestion[] {
   const pool: QuizQuestion[] = [];

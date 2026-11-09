@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MODULES } from "@/data/modules";
+import { findLesson, MODULES } from "@/data/modules";
 import { lessonKey, useProgress } from "@/state/progress";
 import { Link } from "@tanstack/react-router";
 import { Chip, ProgressBar, ProgressRing, SectionHeading } from "@/components/common";
@@ -45,6 +45,13 @@ function Index() {
   const done = new Set(state.completedLessons);
   const continueModule = MODULES.find((m) => m.lessons.some((l) => !done.has(lessonKey(m.id, l.id))));
   const continueLesson = continueModule?.lessons.find((l) => !done.has(lessonKey(continueModule.id, l.id)));
+  const recentLessons = state.recentLessons
+    .map((key) => {
+      const [moduleId, lessonId] = key.split("/");
+      return findLesson(moduleId ?? "", lessonId ?? "");
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== undefined)
+    .slice(0, 3);
 
   const totalLessons = MODULES.reduce((n, m) => n + m.lessons.length, 0);
   const completedPct = totalLessons > 0 ? Math.round((done.size / totalLessons) * 100) : 0;
@@ -123,6 +130,28 @@ function Index() {
           </div>
         )}
       </section>
+
+      {recentLessons.length > 0 && (
+        <section>
+          <SectionHeading title="Recently opened" />
+          <div className="space-y-2">
+            {recentLessons.map(({ module, lesson }) => (
+              <Link
+                key={lessonKey(module.id, lesson.id)}
+                to="/learn/$moduleId/$lessonId"
+                params={{ moduleId: module.id, lessonId: lesson.id }}
+                className="bps-card flex items-center justify-between gap-3 p-3"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-foreground">{lesson.title}</span>
+                  <span className="text-xs text-muted-foreground">Module {module.number} · {module.title}</span>
+                </span>
+                <span className="shrink-0 text-xs font-bold text-gold-foreground">{done.has(lessonKey(module.id, lesson.id)) ? "Review" : "Continue"}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Daily concept + daily challenge */}
       {hydrated && (

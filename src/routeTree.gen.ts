@@ -14,12 +14,14 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as ExploreIndexRouteImport } from './routes/explore.index'
 import { Route as ExploreComparisonsRouteImport } from './routes/explore.comparisons'
 import { Route as ExploreDictionaryRouteImport } from './routes/explore.dictionary'
 import { Route as ExplorePowerStructureRouteImport } from './routes/explore.power-structure'
 import { Route as ExploreSimulatorRouteImport } from './routes/explore.simulator'
 import { Route as ExploreThinkersRouteImport } from './routes/explore.thinkers'
 import { Route as ExploreTimelineRouteImport } from './routes/explore.timeline'
+import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnModuleIdRouteImport } from './routes/learn.$moduleId_'
 import { Route as LearnModuleIdLessonIdRouteImport } from './routes/learn.$moduleId_.$lessonId'
 
@@ -47,6 +49,11 @@ const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreIndexRoute = ExploreIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExploreRoute,
 } as any)
 const ExploreComparisonsRoute = ExploreComparisonsRouteImport.update({
   id: '/comparisons',
@@ -78,6 +85,11 @@ const ExploreTimelineRoute = ExploreTimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => ExploreRoute,
 } as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LearnRoute,
+} as any)
 const LearnModuleIdRoute = LearnModuleIdRouteImport.update({
   id: '/$moduleId_',
   path: '/$moduleId',
@@ -102,12 +114,12 @@ export interface FileRoutesByFullPath {
   '/explore/thinkers': typeof ExploreThinkersRoute
   '/explore/timeline': typeof ExploreTimelineRoute
   '/learn/$moduleId': typeof LearnModuleIdRouteWithChildren
+  '/explore/': typeof ExploreIndexRoute
+  '/learn/': typeof LearnIndexRoute
   '/learn/$moduleId/$lessonId': typeof LearnModuleIdLessonIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/explore': typeof ExploreRouteWithChildren
-  '/learn': typeof LearnRouteWithChildren
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/explore/comparisons': typeof ExploreComparisonsRoute
@@ -117,6 +129,8 @@ export interface FileRoutesByTo {
   '/explore/thinkers': typeof ExploreThinkersRoute
   '/explore/timeline': typeof ExploreTimelineRoute
   '/learn/$moduleId': typeof LearnModuleIdRouteWithChildren
+  '/explore': typeof ExploreIndexRoute
+  '/learn': typeof LearnIndexRoute
   '/learn/$moduleId/$lessonId': typeof LearnModuleIdLessonIdRoute
 }
 export interface FileRoutesById {
@@ -133,6 +147,8 @@ export interface FileRoutesById {
   '/explore/thinkers': typeof ExploreThinkersRoute
   '/explore/timeline': typeof ExploreTimelineRoute
   '/learn/$moduleId_': typeof LearnModuleIdRouteWithChildren
+  '/explore/': typeof ExploreIndexRoute
+  '/learn/': typeof LearnIndexRoute
   '/learn/$moduleId_/$lessonId': typeof LearnModuleIdLessonIdRoute
 }
 export interface FileRouteTypes {
@@ -150,12 +166,12 @@ export interface FileRouteTypes {
     | '/explore/thinkers'
     | '/explore/timeline'
     | '/learn/$moduleId'
+    | '/explore/'
+    | '/learn/'
     | '/learn/$moduleId/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/explore'
-    | '/learn'
     | '/profile'
     | '/progress'
     | '/explore/comparisons'
@@ -165,6 +181,8 @@ export interface FileRouteTypes {
     | '/explore/thinkers'
     | '/explore/timeline'
     | '/learn/$moduleId'
+    | '/explore'
+    | '/learn'
     | '/learn/$moduleId/$lessonId'
   id:
     | '__root__'
@@ -180,6 +198,8 @@ export interface FileRouteTypes {
     | '/explore/thinkers'
     | '/explore/timeline'
     | '/learn/$moduleId_'
+    | '/explore/'
+    | '/learn/'
     | '/learn/$moduleId_/$lessonId'
   fileRoutesById: FileRoutesById
 }
@@ -228,6 +248,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore/': {
+      id: '/explore/'
+      path: '/'
+      fullPath: '/explore/'
+      preLoaderRoute: typeof ExploreIndexRouteImport
+      parentRoute: typeof ExploreRoute
+    }
     '/explore/comparisons': {
       id: '/explore/comparisons'
       path: '/comparisons'
@@ -270,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExploreTimelineRouteImport
       parentRoute: typeof ExploreRoute
     }
+    '/learn/': {
+      id: '/learn/'
+      path: '/'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof LearnRoute
+    }
     '/learn/$moduleId_': {
       id: '/learn/$moduleId_'
       path: '/$moduleId'
@@ -294,6 +328,7 @@ interface ExploreRouteChildren {
   ExploreSimulatorRoute: typeof ExploreSimulatorRoute
   ExploreThinkersRoute: typeof ExploreThinkersRoute
   ExploreTimelineRoute: typeof ExploreTimelineRoute
+  ExploreIndexRoute: typeof ExploreIndexRoute
 }
 
 const ExploreRouteChildren: ExploreRouteChildren = {
@@ -303,6 +338,7 @@ const ExploreRouteChildren: ExploreRouteChildren = {
   ExploreSimulatorRoute: ExploreSimulatorRoute,
   ExploreThinkersRoute: ExploreThinkersRoute,
   ExploreTimelineRoute: ExploreTimelineRoute,
+  ExploreIndexRoute: ExploreIndexRoute,
 }
 
 const ExploreRouteWithChildren =
@@ -322,10 +358,12 @@ const LearnModuleIdRouteWithChildren = LearnModuleIdRoute._addFileChildren(
 
 interface LearnRouteChildren {
   LearnModuleIdRoute: typeof LearnModuleIdRouteWithChildren
+  LearnIndexRoute: typeof LearnIndexRoute
 }
 
 const LearnRouteChildren: LearnRouteChildren = {
   LearnModuleIdRoute: LearnModuleIdRouteWithChildren,
+  LearnIndexRoute: LearnIndexRoute,
 }
 
 const LearnRouteWithChildren = LearnRoute._addFileChildren(LearnRouteChildren)

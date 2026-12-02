@@ -16,3 +16,8 @@ Fully offline, mobile-first political science academy. No backend; localStorage 
 - Routing is TanStack Start (platform-fixed); app data is bundled/local per spec.
 - Route naming uses un-nesting (`learn.$moduleId_.tsx`) so pages are independent.
 - Every route file needs its own head() metadata.
+
+## Current request
+- [ ] Fix Explore/Learn layouts so nested tools, modules, and lessons render.
+- [ ] Prepare an offline Capacitor web bundle and Android Studio project.
+- [ ] Verify app routes, static packaged pages, and Android scaffold; native Gradle build requires Android tooling.

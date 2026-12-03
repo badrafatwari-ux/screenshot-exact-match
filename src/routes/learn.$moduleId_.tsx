@@ -7,19 +7,26 @@ import { ProgressBar, SectionHeading, Chip } from "@/components/common";
 import { CheckCircle2, ChevronLeft, Clock, FileText, Lock } from "lucide-react";
 
 export const Route = createFileRoute("/learn/$moduleId_")({
-  head: () => ({
-    meta: [
-      { title: "Module — Basics Political Science" },
-      {
-        name: "description",
-        content: "Module overview: lessons, key terms, and the module examination.",
-      },
-      { property: "og:title", content: "Module — Basics Political Science" },
-      { property: "og:description", content: "Lessons, key terms, and the module examination." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: ({ params }) => {
+    const module = findModule(params.moduleId);
+    const title = module
+      ? `${module.title} — Basics Political Science`
+      : "Learning Module — Basics Political Science";
+    const description = module
+      ? `Study ${module.title}: ${module.description}`
+      : "Explore a political science learning module with lessons and a module examination.";
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
   component: ModulePage,
 });
 

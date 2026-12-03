@@ -17,19 +17,26 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/learn/$moduleId_/$lessonId")({
-  head: () => ({
-    meta: [
-      { title: "Lesson — Basics Political Science" },
-      {
-        name: "description",
-        content: "Read the lesson, learn the key terms, and take the knowledge check.",
-      },
-      { property: "og:title", content: "Lesson — Basics Political Science" },
-      { property: "og:description", content: "Read the lesson and take the knowledge check." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: ({ params }) => {
+    const lesson = findLesson(params.moduleId, params.lessonId)?.lesson;
+    const title = lesson
+      ? `${lesson.title} — Basics Political Science`
+      : "Political Science Lesson — Basics Political Science";
+    const description = lesson
+      ? `Learn ${lesson.title}, review key terms and examples, then take the knowledge check.`
+      : "Read a political science lesson, review its key terms, and take the knowledge check.";
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
   component: LessonPage,
 });
 

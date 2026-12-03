@@ -18,6 +18,6 @@ Fully offline, mobile-first political science academy. No backend; localStorage 
 - Every route file needs its own head() metadata.
 
 ## Current request
-- [ ] Fix Explore/Learn layouts so nested tools, modules, and lessons render.
-- [ ] Prepare an offline Capacitor web bundle and Android Studio project.
-- [ ] Verify app routes, static packaged pages, and Android scaffold; native Gradle build requires Android tooling.
+- [x] Fix Explore/Learn layouts so nested tools, modules, and lessons render.
+- [x] Prepare an offline Capacitor web bundle, launcher artwork, and Android Studio project.
+- [ ] Verify static packaged pages and Android scaffold; a native Gradle build still requires Android Studio's JDK and SDK.

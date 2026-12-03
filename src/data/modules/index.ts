@@ -1,4 +1,4 @@
-import { DICTIONARY } from "@/data/dictionary";
+import { DICTIONARY } from "../dictionary";
 
 import { m01 } from "./m01";
 import { m02 } from "./m02";

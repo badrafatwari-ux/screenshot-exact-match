@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Store recent lesson history in the existing versioned app state and reuse it for Home and saved-item navigation, so history shares the same privacy, reset, and export behavior as progress.
+- Capacitor packages `dist/client`; prerender its concrete routes from the curriculum registry so the bundled app navigates fully offline without a server.
